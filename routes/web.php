@@ -99,6 +99,8 @@ Route::middleware(['auth','role:editor'])
         Route::prefix('articles')->name('articles.')->group(function () {
             Route::get('/{article}/edit', 'articleEdit')->name('edit');
             Route::put('/{article}', 'articleUpdate')->name('update');
+            Route::post('/{article}/approve', 'articleApprove')->name('approve');
+            Route::post('/{article}/reject', 'articleReject')->name('reject');
         });
 
         Route::prefix('masters/categories')->name('categories.')->group(function () {

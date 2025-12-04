@@ -99,6 +99,38 @@ class EditorController extends Controller
                          ->with('success', 'Artikel diperbarui dan berstatus: ' . $article->status);
     }
 
+    public function articleApprove(Article $article)
+    {
+        if ($article->status !== 'pending' && $article->status !== 'in_review') {
+            return back()->with('error', 'Hanya artikel yang pending atau in_review yang dapat disetujui.');
+        }
+
+        $article->update([
+            'status' => 'published',
+            'editor_id' => Auth::id(),
+            'published_at' => now(),
+        ]);
+
+        return back()->with('success', 'Artikel berhasil disetujui dan dipublikasikan.');
+    }
+
+    public function articleReject(Request $request, Article $article)
+    {
+        if ($article->status !== 'pending' && $article->status !== 'in_review') {
+            return back()->with('error', 'Hanya artikel yang pending atau in_review yang dapat ditolak.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => 'required|string|min:10',
+        ]);
+
+        $article->update([
+            'status' => 'draft',
+        ]);
+
+        return back()->with('success', 'Artikel ditolak dan dikembalikan ke penulis sebagai draf.');
+    }
+
     public function categoryIndex()
     {
         $categories = Category::latest()->paginate(10);
